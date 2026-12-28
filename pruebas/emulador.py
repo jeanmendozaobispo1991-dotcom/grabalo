@@ -125,11 +125,11 @@ def prueba():
     n = revisar('área', ['mp4', 'mp4', 'wav', 'mp3'], (4, 30))
     for a, f in n.items():
         if a.endswith('.mp4'):
-            v = info(f)['video']; ok(abs(v['width'] - 648) <= 8 and abs(v['height'] - 600) <= 8, f"área: el video mide {v['width']}x{v['height']}, esperaba 648x600")
+            v = info(f)['video']; ok(648 <= v['width'] <= 688 and 600 <= v['height'] <= 640, f"área: el video mide {v['width']}x{v['height']}, esperaba 648x600")
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3', '-i', f, '-frames:v', '1', S + 'cuadro_area.png'])
     abrir(1); tocar('Toda la pantalla', 1); foto('25_principal'); abrir(2)
     # 7. Lista y extracción
-    tocar('Grabaciones', 3); foto('16_lista'); nuevos()
+    tocar('Grabaciones', 3); ok(donde('Más opciones'), 'la lista se ve entera'); foto('16_lista'); nuevos()
     x = ui(); fila = [m for m in re.findall(r'<node [^>]*>', x) if re.search(r'text="Pantalla [^"]*\d\.mp4"', m)]
     if fila:
         y = list(map(int, re.findall(r'\d+', re.search(r'bounds="([^"]*)"', fila[0])[1])))

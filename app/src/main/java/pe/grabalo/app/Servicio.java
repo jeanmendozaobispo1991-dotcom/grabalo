@@ -164,6 +164,7 @@ public final class Servicio extends Service {
                 .setContentTitle(pausa ? "En pausa" : "Grabando")
                 .setContentText(Ajustes.audio(this, Ajustes.num(this, "origen")) == Ajustes.INTERNO ? "Micrófono apagado" : "Micrófono encendido")
                 .setOngoing(true)
+                .setGroup("grabando")
                 .setColor(getColor(R.color.rojo))
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.i_pausa), pausa ? "Seguir" : "Pausar", accion(PAUSA, 1)).build())

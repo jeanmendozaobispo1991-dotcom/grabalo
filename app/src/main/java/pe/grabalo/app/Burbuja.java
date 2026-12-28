@@ -34,7 +34,7 @@ public final class Burbuja extends Service {
     private View menu, quieto, activo;
     private TextView bola, pausa;
     private WindowManager.LayoutParams p;
-    private boolean derecha = true, abierta, movida;
+    private boolean derecha = true, abierta, movida, eligiendo;
     private float x0, y0;
     private int px, py;
 
@@ -51,7 +51,7 @@ public final class Burbuja extends Service {
     @Override public int onStartCommand(Intent i, int marcas, int id) {
         if (i != null && QUITAR.equals(i.getAction())) { Ajustes.poner(this, "burbuja", 0); stopSelf(); return START_NOT_STICKY; }
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CANAL, "Burbuja flotante", NotificationManager.IMPORTANCE_MIN));
-        Notification n = new Notification.Builder(this, CANAL).setSmallIcon(R.drawable.i_punto).setContentTitle("Burbuja lista para grabar")
+        Notification n = new Notification.Builder(this, CANAL).setSmallIcon(R.drawable.i_punto).setContentTitle("Burbuja lista para grabar").setGroup("burbuja")
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
                 .addAction(new Notification.Action.Builder(null, "Quitar burbuja",
                         PendingIntent.getService(this, 3, new Intent(this, Burbuja.class).setAction(QUITAR), PendingIntent.FLAG_IMMUTABLE)).build()).build();
@@ -82,8 +82,9 @@ public final class Burbuja extends Service {
         v.findViewById(R.id.b_pantalla).setOnClickListener(b -> { abrir(false); Ajustes.poner(this, "area", 0); lanzar(Ajustes.PANTALLA); });
         v.findViewById(R.id.b_area).setOnClickListener(b -> {
             abrir(false);
-            v.setVisibility(View.GONE);
-            SelectorArea.abrir(this, "Grabar esta área", () -> { v.setVisibility(View.VISIBLE); lanzar(Ajustes.PANTALLA); }, () -> v.setVisibility(View.VISIBLE));
+            eligiendo = true;
+            pintar();
+            SelectorArea.abrir(this, "Grabar esta área", () -> { eligiendo = false; lanzar(Ajustes.PANTALLA); }, () -> eligiendo = false);
         });
         v.findViewById(R.id.b_sonido).setOnClickListener(b -> { abrir(false); lanzar(Ajustes.SONIDO); });
         v.findViewById(R.id.b_app).setOnClickListener(b -> { abrir(false); startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); });
@@ -137,6 +138,7 @@ public final class Burbuja extends Service {
     }
 
     private void pintar() {
+        v.setVisibility(eligiendo || App.enPantalla() ? View.GONE : View.VISIBLE);
         Grabador g = Servicio.actual;
         boolean si = Servicio.ocupado;
         quieto.setVisibility(si ? View.GONE : View.VISIBLE);
@@ -151,7 +153,7 @@ public final class Burbuja extends Service {
     }
 
     private final Runnable tic = new Runnable() {
-        @Override public void run() { pintar(); h.postDelayed(this, Servicio.actual != null ? 250 : 500); }
+        @Override public void run() { pintar(); h.postDelayed(this, Servicio.actual != null ? 250 : 400); }
     };
 
     @Override public void onDestroy() {
