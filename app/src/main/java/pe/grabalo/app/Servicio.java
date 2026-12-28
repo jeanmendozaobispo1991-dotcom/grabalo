@@ -18,7 +18,6 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
-import android.provider.Settings;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -39,7 +38,6 @@ public final class Servicio extends Service {
     private MediaProjection proy;
     private boolean proyCortada;
     private PowerManager.WakeLock despierto;
-    private Flotante flotante;
 
     static void empezar(Context c, int giro, int codigo, Intent permiso) {
         ocupado = true;
@@ -74,6 +72,10 @@ public final class Servicio extends Service {
             getSystemService(NotificationManager.class).createNotificationChannel(
                     new NotificationChannel(CANAL, "Grabación en curso", NotificationManager.IMPORTANCE_LOW));
             startForeground(1, notificacion(), tipo);
+            if (a.origen == Ajustes.PANTALLA) {
+                if (!SelectorArea.mismaPosicion(this)) throw new IOException("El área se eligió con el celular en otra posición. Elígela de nuevo.");
+                a.area = SelectorArea.guardada(this);
+            }
             if (a.usaProyeccion()) {
                 Intent permiso = i.getParcelableExtra("permiso");
                 proy = getSystemService(MediaProjectionManager.class).getMediaProjection(i.getIntExtra("codigo", Activity.RESULT_CANCELED), permiso);
@@ -96,9 +98,6 @@ public final class Servicio extends Service {
         actual = g;
         Ajustes a = g.a;
         getSystemService(NotificationManager.class).notify(1, notificacion());
-        try {
-            if (a.origen == Ajustes.PANTALLA && Ajustes.num(this, "flotante") == 1 && Settings.canDrawOverlays(this)) flotante = new Flotante(this);
-        } catch (RuntimeException e) { Log.w("Grabalo", "flotante", e); }
         h.post(vigilar);
         if (a.usaProyeccion() && proyCortada) terminar();
     }
@@ -132,7 +131,6 @@ public final class Servicio extends Service {
         if (g == null || guardando) return;
         guardando = true;
         h.removeCallbacks(vigilar);
-        if (flotante != null) { flotante.quitar(); flotante = null; }
         new Thread(() -> {
             List<Uri> l = g.parar();
             h.post(() -> {
@@ -164,7 +162,7 @@ public final class Servicio extends Service {
         Notification.Builder b = new Notification.Builder(this, CANAL)
                 .setSmallIcon(R.drawable.i_punto)
                 .setContentTitle(pausa ? "En pausa" : "Grabando")
-                .setContentText("Toca para abrir Grábalo")
+                .setContentText(Ajustes.audio(this, Ajustes.num(this, "origen")) == Ajustes.INTERNO ? "Micrófono apagado" : "Micrófono encendido")
                 .setOngoing(true)
                 .setColor(getColor(R.color.rojo))
                 .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))

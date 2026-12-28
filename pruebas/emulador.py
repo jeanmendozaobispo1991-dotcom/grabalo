@@ -54,7 +54,7 @@ def info(f):
     # Los cuadros a ritmo variable hacen quejarse al formato nulo de ffmpeg; no es un defecto del archivo.
     r['errores'] = '\n'.join(x for x in e.splitlines() if 'non monotonically' not in x and 'Last message' not in x)[:300]
     return r
-def grabando(): return 'ServiceRecord' in sh('shell', 'dumpsys', 'activity', 'services', P)
+def grabando(): return '.Servicio}' in sh('shell', 'dumpsys', 'activity', 'services', P)
 def se_paro():
     for _ in range(40):
         if not grabando(): return True
@@ -89,13 +89,13 @@ def tono(f, canal, hz):
 def prueba():
     sh('install', '-r', '-g', 'app.apk', t=180)
     for p in ('RECORD_AUDIO', 'POST_NOTIFICATIONS'): sh('shell', 'pm', 'grant', P, 'android.permission.' + p)
-    sh('logcat', '-c')
+    sh('shell', 'appops', 'set', P, 'SYSTEM_ALERT_WINDOW', 'allow'); sh('logcat', '-c')
     abrir(1); foto('9_pantalla'); w = int(re.search(r'(\d+)x', sh('shell', 'wm', 'size'))[1])
-    ok(not donde('Cámara'), 'no aparece el modo cámara')
+    ok(not donde('Cámara'), 'no aparece el modo cámara'); ok(donde('Micrófono apagado'), 'el micrófono está apagado de entrada')
     for t in ('Solo video MP4', 'Solo sonido WAV', 'Solo sonido MP3'): tocar(t, .5)
     g = donde('Grabar'); pausa = (int(w * .85), g[1])
     # 4. Pantalla con el sonido del celular
-    tocar('Sonido del celular', .5); en(g, 2); foto('10_permiso')
+    en(g, 2); foto('10_permiso')
     di('    diálogo:', re.findall(r' text="([^"]+)"', ui())); tocar('Start( now| recording)?|Next|Start recording', 1)
     time.sleep(1); sh('shell', 'am', 'start', '-n', f'{P}/.Tono'); time.sleep(8); foto('11_tono')
     sh('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(2); foto('12_notificacion'); 
@@ -115,8 +115,19 @@ def prueba():
     # Pausa: cuatro segundos en pausa no deben quedar en el archivo
     en(g, 5); en(pausa, 6); foto('4_pausa'); en(pausa, 4); en(g); revisar('sonido con pausa', ['wav', 'mp3'], (8, 9))
     # 6. Las dos fuentes a la vez a 96 kHz
-    tocar('Ajustes'); foto('15_ajustes'); tocar('Frecuencia: 96 kHz', .5); tocar('Volver'); tocar('Los dos', .5); en(g, 2); tocar('Start( now| recording)?|Start recording', 1); time.sleep(5); en(g)
+    tocar('Ajustes'); foto('15_ajustes'); tocar('Frecuencia: 96 kHz', .5); tocar('Volver'); tocar('Sonido del celular apagado', .5); en(g, 2); tocar('Start( now| recording)?|Start recording', 1); time.sleep(5); en(g)
     revisar('mezcla 96 kHz', ['wav', 'mp3'], (3, 12))
+    # 6b. Área elegida desde la burbuja, sobre otra app. La burbuja está a la derecha, a un cuarto de la altura.
+    sh('shell', 'am', 'start', '-n', f'{P}/.Franjas'); time.sleep(3); en((w - 95, 809), 1.5); foto('20_burbuja'); en((w - 400, 924), 2); foto('21_area')
+    sh('shell', 'input', 'swipe', '972', '1440', '756', '1200', '800'); time.sleep(1); foto('22_area_movida')
+    en((620, 2164), 3); foto('22_permiso'); tocar('Start( now| recording)?|Start recording', 1); time.sleep(8); foto('23_burbuja_grabando')
+    en((w - 95, 809), 2); foto('24_controles'); en((w - 400, 924), 1); ok(se_paro(), 'la burbuja para la grabación')
+    n = revisar('área', ['mp4', 'mp4', 'wav', 'mp3'], (4, 30))
+    for a, f in n.items():
+        if a.endswith('.mp4'):
+            v = info(f)['video']; ok(abs(v['width'] - 648) <= 8 and abs(v['height'] - 600) <= 8, f"área: el video mide {v['width']}x{v['height']}, esperaba 648x600")
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', '3', '-i', f, '-frames:v', '1', S + 'cuadro_area.png'])
+    abrir(1); tocar('Toda la pantalla', 1); foto('25_principal'); abrir(2)
     # 7. Lista y extracción
     tocar('Grabaciones', 3); foto('16_lista'); nuevos()
     x = ui(); fila = [m for m in re.findall(r'<node [^>]*>', x) if re.search(r'text="Pantalla [^"]*\d\.mp4"', m)]

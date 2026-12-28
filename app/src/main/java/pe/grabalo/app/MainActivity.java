@@ -6,7 +6,6 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
@@ -66,8 +65,13 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         int[] pest = {R.id.t_camara, R.id.t_pantalla, R.id.t_sonido};
         for (int k = 0; k < 3; k++) { int o = k; findViewById(pest[k]).setOnClickListener(v -> origen(o)); }
         findViewById(R.id.t_camara).setVisibility(Ajustes.CON_CAMARA ? View.VISIBLE : View.GONE);
-        int[] aud = {R.id.a_micro, R.id.a_interno, R.id.a_ambos};
-        for (int k = 0; k < 3; k++) { int o = k; findViewById(aud[k]).setOnClickListener(v -> { Ajustes.poner(this, "audio" + num("origen"), o); mensaje = null; pintar(); }); }
+        findViewById(R.id.a_interno).setOnClickListener(v -> fuente("int", "mic"));
+        findViewById(R.id.a_micro).setOnClickListener(v -> fuente("mic", "int"));
+        findViewById(R.id.z_toda).setOnClickListener(v -> { Ajustes.poner(this, "area", 0); mensaje = null; pintar(); });
+        findViewById(R.id.z_area).setOnClickListener(v -> {
+            if (!Burbuja.puede(this)) { pedirBurbuja("Para marcar el área"); return; }
+            SelectorArea.abrir(this, "Usar esta área", () -> { mensaje = null; pintar(); }, () -> { });
+        });
         int[] gua = {R.id.g_completo, R.id.g_solo, R.id.g_wav, R.id.g_mp3};
         for (int k = 0; k < 4; k++) { int o = k; findViewById(gua[k]).setOnClickListener(v -> alternar(o)); }
 
@@ -127,6 +131,22 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         if (o == Ajustes.CAMARA && !tengo(Manifest.permission.CAMERA)) requestPermissions(new String[]{Manifest.permission.CAMERA}, PIDE_CAMARA);
     }
 
+    private void fuente(String esta, String otra) {
+        int o = num("origen");
+        boolean si = num(esta + o) == 1;
+        if (si && num(otra + o) == 0) mensaje = o == Ajustes.PANTALLA ? "Para grabar sin sonido, deja elegido solo «Solo video»" : "Deja encendida al menos una fuente";
+        else { Ajustes.poner(this, esta + o, si ? 0 : 1); mensaje = null; }
+        pintar();
+    }
+
+    private void pedirBurbuja(String para) {
+        new AlertDialog.Builder(this).setTitle("Permite mostrar sobre otras apps")
+                .setMessage(para + " hay que activar ese permiso para Grábalo en la pantalla que se abre.\n\nSi sale bloqueado: Ajustes del celular → Apps → Grábalo → ⋮ → Permitir ajustes restringidos.")
+                .setNegativeButton("Ahora no", null)
+                .setPositiveButton("Activar", (d, w) -> startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))))
+                .show();
+    }
+
     private void alternar(int k) {
         boolean video = num("origen") != Ajustes.SONIDO;
         String[] claves = video ? new String[]{"v_completo", "v_solo", "v_wav", "v_mp3"} : new String[]{null, null, "s_wav", "s_mp3"};
@@ -157,8 +177,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         if (!faltan.isEmpty()) { requestPermissions(faltan.toArray(new String[0]), PIDE_PERMISOS); return; }
         if (a.usaProyeccion()) {
             MediaProjectionManager m = getSystemService(MediaProjectionManager.class);
-            startActivityForResult(Build.VERSION.SDK_INT >= 34
-                    ? m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) : m.createScreenCaptureIntent(), PIDE_PANTALLA);
+            startActivityForResult(LanzarActivity.permiso(m), PIDE_PANTALLA);
         } else contar(num("cuenta"), 0, null);
     }
 
@@ -223,8 +242,16 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         int[] pest = {R.id.t_camara, R.id.t_pantalla, R.id.t_sonido};
         for (int k = 0; k < 3; k++) findViewById(pest[k]).setSelected(k == o);
         findViewById(R.id.fila_audio).setVisibility(cam ? View.GONE : View.VISIBLE);
-        int[] aud = {R.id.a_micro, R.id.a_interno, R.id.a_ambos};
-        for (int k = 0; k < 3; k++) findViewById(aud[k]).setSelected(k == num("audio" + o));
+        TextView ai = findViewById(R.id.a_interno), am = findViewById(R.id.a_micro), za = findViewById(R.id.z_area);
+        boolean interno = num("int" + o) == 1, micro = num("mic" + o) == 1;
+        ai.setSelected(interno); am.setSelected(micro);
+        ai.setText("Sonido del celular\n" + (interno ? "encendido" : "apagado"));
+        am.setText("Micrófono\n" + (micro ? "encendido" : "apagado"));
+        findViewById(R.id.fila_area).setVisibility(o == Ajustes.PANTALLA ? View.VISIBLE : View.GONE);
+        android.graphics.RectF zona = SelectorArea.guardada(this);
+        findViewById(R.id.z_toda).setSelected(zona == null);
+        za.setSelected(zona != null);
+        za.setText(zona == null ? "Elegir área" : "Área elegida\n" + Math.round(zona.width()) + " × " + Math.round(zona.height()));
         findViewById(R.id.g_completo).setVisibility(son ? View.GONE : View.VISIBLE);
         findViewById(R.id.g_solo).setVisibility(son ? View.GONE : View.VISIBLE);
         findViewById(R.id.g_completo).setSelected(num("v_completo") == 1);
@@ -273,8 +300,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     private String guiaDe(int o, boolean conCam) {
         if (o == Ajustes.CAMARA) return conCam ? num("alto") + "p · " + num("fps") + " fps" : "Permite la cámara para ver la imagen";
-        if (num("audio" + o) == Ajustes.MICRO) return o == Ajustes.PANTALLA ? "Graba lo que se ve y lo que oye el micrófono. Para con la notificación." : "Puedes apagar la pantalla: sigue grabando.";
-        return (o == Ajustes.PANTALLA ? "Para con la notificación. " : "Abre la app que suena y sigue grabando. ") + "Algunas apps no permiten que se grabe su sonido.";
+        int a = Ajustes.audio(this, o);
+        if (o == Ajustes.SONIDO && a == Ajustes.MICRO) return "Puedes apagar la pantalla: sigue grabando.";
+        String que = a == Ajustes.INTERNO ? "El micrófono está apagado: solo se graba lo que suena en el celular." : a == Ajustes.MICRO ? "Se graba lo que oye el micrófono." : "Se mezclan el celular y el micrófono.";
+        return que + (a == Ajustes.MICRO ? "" : " Algunas apps no dejan grabar su sonido.");
     }
 
     private String guardando() {
@@ -284,7 +313,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         if (a.soloVideo) l.add("solo video");
         if (a.wav) l.add("WAV");
         if (a.mp3) l.add("MP3");
-        return "Guardando " + String.join(" + ", l);
+        return "Guardando " + String.join(" + ", l) + (!a.sonido() ? "" : a.usaMicro() ? "\nMicrófono encendido" : "\nMicrófono apagado");
     }
 
     private final Runnable tic = new Runnable() {
@@ -322,10 +351,16 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         sensor.enable();
         pintar();
         h.post(tic);
+        Burbuja.actualizar(this);
+        if (num("burbuja") == 1 && !Burbuja.puede(this) && num("pidio_burbuja") == 0) {
+            Ajustes.poner(this, "pidio_burbuja", 1);
+            pedirBurbuja("Para tener la burbuja flotante y grabar desde cualquier app");
+        }
     }
 
     @Override protected void onStop() {
         visible = false;
+        if (!isChangingConfigurations() && Ajustes.num(this, "burbuja") == 0) SelectorArea.cerrar(this);
         if (Servicio.actual == null) luz = false;
         sensor.disable();
         h.removeCallbacks(tic);

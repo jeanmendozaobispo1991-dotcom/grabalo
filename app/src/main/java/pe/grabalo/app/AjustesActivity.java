@@ -29,19 +29,20 @@ public final class AjustesActivity extends Activity {
         opcion("Micrófono", "micro", "Natural evita los filtros del celular, si el modelo lo permite: mejor para música. Voz destaca el habla.", new int[]{0, 1, 2}, "Normal", "Natural", "Voz");
         opcion("Subir volumen del micrófono", "ganancia", "Si la aguja se pone roja, el sonido se está distorsionando: bájalo.", new int[]{0, 6, 12, 20}, "No", "+6 dB", "+12 dB", "+20 dB");
         titulo("Video");
-        opcion("Resolución", "alto", "Si tu celular no llega, se usa la más cercana.", new int[]{720, 1080, 2160}, "720p", "1080p", "4K");
+        opcion("Resolución", "alto", "Nunca más que la de tu pantalla.", new int[]{720, 1080, 2160}, "720p", "1080p", "4K");
         opcion("Cuadros por segundo", "fps", null, new int[]{30, 60}, "30", "60");
         opcion("Calidad de imagen", "imagen", "Más calidad ocupa más espacio.", new int[]{0, 1, 2}, "Normal", "Alta", "Máxima");
         opcion("Compresión", "h265", "H.265 ocupa casi la mitad, pero no abre en todos los programas.", new int[]{0, 1}, "H.264", "H.265");
         titulo("Al grabar");
         opcion("Cuenta regresiva", "cuenta", null, new int[]{0, 3, 5, 10}, "No", "3 s", "5 s", "10 s");
-        opcion("Botón flotante en la pantalla", "flotante", "Para pausar y parar sin bajar la notificación. Sale en el video.", new int[]{0, 1}, "No", "Sí");
+        opcion("Burbuja flotante", "burbuja", "Para empezar, pausar y parar desde cualquier app. Si está dentro de lo que grabas, sale en el video.", new int[]{0, 1}, "No", "Sí");
     }
 
     @Override protected void onResume() {
         super.onResume();
         // Si no dio el permiso para el botón flotante, el ajuste vuelve a «No».
-        if (Ajustes.num(this, "flotante") == 1 && !Settings.canDrawOverlays(this) && pidio) { Ajustes.poner(this, "flotante", 0); recreate(); }
+        if (Ajustes.num(this, "burbuja") == 1 && !Settings.canDrawOverlays(this) && pidio) { Ajustes.poner(this, "burbuja", 0); recreate(); }
+        Burbuja.actualizar(this);
     }
     private boolean pidio;
 
@@ -88,10 +89,10 @@ public final class AjustesActivity extends Activity {
             c.setOnClickListener(x -> {
                 Ajustes.poner(this, clave, v);
                 for (TextView t : todos) t.setSelected(t == c);
-                if (clave.equals("flotante") && v == 1 && !Settings.canDrawOverlays(this)) {
+                if (clave.equals("burbuja") && v == 1 && !Settings.canDrawOverlays(this)) {
                     pidio = true;
                     startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
-                }
+                } else if (clave.equals("burbuja")) Burbuja.actualizar(this);
             });
         }
         cuerpo.addView(f);

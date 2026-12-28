@@ -19,14 +19,13 @@ final class Ajustes {
     static int defecto(String clave) {
         switch (clave) {
             case "origen": return PANTALLA;
-            case "audio1": return INTERNO;
             case "alto": return 1080;
             case "fps": return 30;
             case "imagen": return 1;
             case "hz": return 48000;
             case "bits": return 24;
             case "mp3": return 320;
-            case "v_completo": case "s_wav": return 1;
+            case "v_completo": case "s_wav": case "burbuja": case "int1": case "mic2": return 1;
             default: return 0;
         }
     }
@@ -37,11 +36,18 @@ final class Ajustes {
     // Cómo
     int alto, fps, imagen, hz, bits, kbps, micro, ganancia, giro;
     boolean h265;
+    /** Área de la pantalla en píxeles; null es toda. */
+    android.graphics.RectF area;
+
+    static int audio(Context c, int origen) {
+        boolean m = num(c, "mic" + origen) == 1, i = num(c, "int" + origen) == 1;
+        return m && i ? AMBOS : m ? MICRO : INTERNO;
+    }
 
     static Ajustes leer(Context c) {
         Ajustes a = new Ajustes();
         a.origen = num(c, "origen");
-        a.audio = a.origen == CAMARA ? MICRO : num(c, "audio" + a.origen);
+        a.audio = a.origen == CAMARA ? MICRO : audio(c, a.origen);
         boolean video = a.origen != SONIDO;
         a.completo = video && num(c, "v_completo") == 1;
         a.soloVideo = video && num(c, "v_solo") == 1;

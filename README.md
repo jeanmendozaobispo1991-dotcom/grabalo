@@ -10,6 +10,7 @@ Grabador para Android (10 o más nuevo) que guarda en una sola toma lo que elija
 | Solo sonido | MP3 hasta 320 kbps |
 
 Graba la **pantalla** o **solo sonido** (micrófono, sonido del celular o los dos).
+Se puede grabar toda la pantalla o solo un **área**, y manejar todo desde una **burbuja flotante** sobre las demás apps.
 Los archivos quedan en `Movies/Grabalo` y `Music/Grabalo`. Sin anuncios, sin marca de agua y sin permiso de internet.
 
 El WAV y el MP3 salen del sonido original, no del comprimido del video, y empiezan en el mismo cuadro que el video.

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/pildora" android:gravity="center_vertical">
-    <TextView android:id="@+id/f_tiempo" android:layout_width="wrap_content" android:layout_height="48dp" android:gravity="center" android:paddingStart="18dp" android:paddingEnd="6dp" android:text="00:00" android:textColor="@color/papel" android:textSize="15sp" android:fontFeatureSettings="tnum" />
-    <ImageButton android:id="@+id/f_pausa" android:layout_width="48dp" android:layout_height="48dp" android:background="@null" android:src="@drawable/i_pausa" android:contentDescription="Pausar o seguir" />
-    <ImageButton android:id="@+id/f_parar" android:layout_width="48dp" android:layout_height="48dp" android:background="@null" android:src="@drawable/i_parar" android:tint="@color/rojo" android:contentDescription="Parar" />
-</LinearLayout>

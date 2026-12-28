@@ -56,6 +56,8 @@ final class Grabador {
     private MediaCodec cVideo, cAac;
     private Surface entrada;
     private VirtualDisplay pantalla;
+    private Recorte recorte;
+    private int[] corte;   // ancho y alto de la pantalla entera, x, y del área
     private Size tam;
     private int fps;
     private AudioRecord rMicro, rInterno;
@@ -123,8 +125,12 @@ final class Grabador {
                 hVideo = new Thread(this::cicloVideo, "video");
                 hVideo.start();
                 if (a.origen == Ajustes.CAMARA) Camara.de(c).ponerCodificador(entrada, fps);
-                else pantalla = proy.createVirtualDisplay("Grabalo", tam.getWidth(), tam.getHeight(),
-                        c.getResources().getDisplayMetrics().densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, entrada, null, null);
+                else {
+                    int w = tam.getWidth(), t = tam.getHeight();
+                    if (corte != null) { w = corte[0]; t = corte[1]; recorte = new Recorte(entrada, w, t, corte[2], corte[3], tam.getWidth(), tam.getHeight()); }
+                    pantalla = proy.createVirtualDisplay("Grabalo", w, t,
+                        c.getResources().getDisplayMetrics().densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, recorte != null ? recorte.entrada : entrada, null, null);
+                }
             }
         } catch (IOException | RuntimeException e) {
             Log.e("Grabalo", "iniciar", e);
@@ -220,7 +226,13 @@ final class Grabador {
         android.graphics.Point p = new android.graphics.Point();
         d.getRealSize(p);
         float k = Math.min(1f, alto / (float) Math.min(p.x, p.y));
-        return new Size(Math.round(p.x * k / 8) * 8, Math.round(p.y * k / 8) * 8);
+        int w = Math.round(p.x * k / 8) * 8, t = Math.round(p.y * k / 8) * 8;
+        corte = null;
+        if (a.area == null) return new Size(w, t);
+        float kx = w / (float) p.x, ky = t / (float) p.y;
+        int an = Math.min(w, Math.max(128, Math.round(a.area.width() * kx / 8) * 8)), al = Math.min(t, Math.max(128, Math.round(a.area.height() * ky / 8) * 8));
+        corte = new int[]{w, t, Math.min(w - an, Math.round(a.area.left * kx)), Math.min(t - al, Math.round(a.area.top * ky))};
+        return new Size(an, al);
     }
 
     private void codificadorVideo(boolean hevc) throws IOException {
@@ -514,6 +526,7 @@ final class Grabador {
         if (a.video()) {
             if (a.origen == Ajustes.CAMARA) Camara.de(c).ponerCodificador(null, 30);
             else if (pantalla != null) { pantalla.release(); pantalla = null; }
+            if (recorte != null) { recorte.cerrar(); recorte = null; }
             try { cVideo.signalEndOfInputStream(); } catch (IllegalStateException e) { Log.w("Grabalo", "fin video", e); }
             unir(hVideo);
         }
@@ -531,6 +544,7 @@ final class Grabador {
 
     private void soltar() {
         if (pantalla != null) { pantalla.release(); pantalla = null; }
+        if (recorte != null) { recorte.cerrar(); recorte = null; }
         for (AudioRecord r : new AudioRecord[]{rMicro, rInterno}) if (r != null) {
             try { r.stop(); } catch (IllegalStateException ignorado) { }
             r.release();
