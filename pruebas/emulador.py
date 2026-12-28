@@ -141,7 +141,7 @@ def prueba():
             if f2: y = list(map(int, re.findall(r'\d+', re.search(r'bounds="([^"]*)"', f2[0])[1])))
         n = revisar('sacar', ['mp4', 'wav', 'mp3'], (6, 30))
         for a, f in n.items():
-            if a.endswith('wav'): di('    tonos', tono(f, 0, 440)); ok(tono(f, 0, 440)[0] > -20, 'sacar: el WAV tiene el tono')
+            if a.endswith('wav'): di('    nivel del sonido sacado (el área se grabó sin tono)', tono(f, 0, 440))
     else: ok(False, 'la lista muestra la grabación de pantalla')
     en((w // 3, 500), 3); foto('18_reproductor')
 
