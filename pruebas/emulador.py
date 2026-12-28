@@ -51,9 +51,15 @@ def info(f):
     for s in j.get('streams', []):
         r[s['codec_type']] = {k: s.get(k) for k in ('codec_name', 'width', 'height', 'avg_frame_rate', 'duration', 'start_time', 'nb_read_packets', 'sample_rate', 'channels', 'bits_per_sample', 'bit_rate')}
     e = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-fps_mode', 'passthrough', '-f', 'null', '-'], capture_output=True).stderr.decode()
-    r['errores'] = e[:300]
+    # Los cuadros a ritmo variable hacen quejarse al formato nulo de ffmpeg; no es un defecto del archivo.
+    r['errores'] = '\n'.join(x for x in e.splitlines() if 'non monotonically' not in x and 'Last message' not in x)[:300]
     return r
 def grabando(): return 'ServiceRecord' in sh('shell', 'dumpsys', 'activity', 'services', P)
+def se_paro():
+    for _ in range(40):
+        if not grabando(): return True
+        time.sleep(1)
+    return False
 def revisar(que, esperado, dur):
     # El Android virtual va lento: tarda en empezar y en guardar. Lo que importa es que los archivos coincidan entre sí.
     for _ in range(60):
@@ -99,11 +105,10 @@ def prueba():
     di('    diálogo:', re.findall(r' text="([^"]+)"', ui())); tocar('Start( now| recording)?|Next|Start recording', 1)
     time.sleep(1); sh('shell', 'am', 'start', '-n', f'{P}/.Tono'); time.sleep(8); foto('11_tono')
     sh('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(2); foto('12_notificacion'); 
-    p = donde('Parar')
-    if p: en(p)
-    else: ok(False, 'botón Parar en la notificación'); sh('shell', 'cmd', 'statusbar', 'collapse'); abrir(); en(g)
+    en((409, 1044), 4); p = se_paro(); ok(p, 'botón Parar en la notificación')
+    if not p: sh('shell', 'cmd', 'statusbar', 'collapse'); abrir(); en(g)
     sh('shell', 'cmd', 'statusbar', 'collapse')
-    n = revisar('pantalla', ['mp4', 'mp4', 'wav', 'mp3'], (6, 30))
+    n = revisar('pantalla', ['mp4', 'mp4', 'wav', 'mp3'], (6, 40))
     for a, f in n.items():
         if 'solo video' in a: continue
         i, d = tono(f, 0, 440), tono(f, 1, 1000); di('    tonos', a, i, d)

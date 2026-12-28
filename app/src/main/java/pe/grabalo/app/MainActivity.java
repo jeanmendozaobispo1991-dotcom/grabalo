@@ -106,7 +106,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         }
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); atajo(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); atajo(i); if (visible) pintar(); }
 
     /** Los accesos directos del icono abren el modo elegido, pero nunca graban solos. */
     private void atajo(Intent i) {

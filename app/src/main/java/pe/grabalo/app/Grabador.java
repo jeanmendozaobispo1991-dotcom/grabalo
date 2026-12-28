@@ -293,6 +293,7 @@ final class Grabador {
                 if (!corriendo) {
                     if (limite == 0) limite = SystemClock.elapsedRealtime() + 3000;
                     else if (SystemClock.elapsedRealtime() > limite) break;
+                    if (n >= 0) limite = SystemClock.elapsedRealtime() + 5000;   // sigue llegando video pendiente
                 }
                 if (n == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                     for (EscritorMp4 m : mp4) m.formato(true, cVideo.getOutputFormat());
@@ -492,12 +493,14 @@ final class Grabador {
 
     private void fallar(Exception e) {
         Log.e("Grabalo", "grabando", e);
-        if (error == null) error = e.getMessage() != null ? e.getMessage() : "La grabación se detuvo";
+        if (error == null) error = e instanceof IOException && e.getMessage() != null && !e.getMessage().contains("ENOSPC") ? e.getMessage()
+                : "La grabación se detuvo antes de tiempo. Se guardó hasta ahí.";
     }
 
     private static void unir(Thread t) {
         if (t == null) return;
-        try { t.join(30_000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        // En un celular muy cargado puede quedar bastante por escribir; se espera a que termine.
+        try { t.join(300_000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
     /** Cierra todo y devuelve los archivos guardados. Tarda un poco: no llamar desde la pantalla. */
