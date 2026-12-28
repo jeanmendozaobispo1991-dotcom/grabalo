@@ -88,21 +88,14 @@ def tono(f, canal, hz):
 
 def prueba():
     sh('install', '-r', '-g', 'app.apk', t=180)
-    for p in ('CAMERA', 'RECORD_AUDIO', 'POST_NOTIFICATIONS'): sh('shell', 'pm', 'grant', P, 'android.permission.' + p)
+    for p in ('RECORD_AUDIO', 'POST_NOTIFICATIONS'): sh('shell', 'pm', 'grant', P, 'android.permission.' + p)
     sh('logcat', '-c')
-    # 1. Cámara con los cuatro archivos y una pausa
-    abrir(0); time.sleep(4); foto('1_camara')
+    abrir(1); foto('9_pantalla'); w = int(re.search(r'(\d+)x', sh('shell', 'wm', 'size'))[1])
+    ok(not donde('Cámara'), 'no aparece el modo cámara')
     for t in ('Solo video MP4', 'Solo sonido WAV', 'Solo sonido MP3'): tocar(t, .5)
-    foto('2_camara_todo'); g = donde('Grabar'); w = int(re.search(r'(\d+)x', sh('shell', 'wm', 'size'))[1]); pausa = (int(w * .85), g[1])
-    t0 = time.time(); en(g, 6); foto('3_grabando'); en(pausa); t1 = time.time(); time.sleep(4); foto('4_pausa'); en(pausa); t2 = time.time(); time.sleep(4); en(g); t3 = time.time()
-    d = t1 - t0 + t3 - t2; revisar('cámara con pausa', ['mp4', 'mp4', 'wav', 'mp3'], (d - 2.5, d + 1)); foto('5_guardado')
-    # 2. Cámara en segundo plano
-    t0 = time.time(); en(g, 3); sh('shell', 'input', 'keyevent', 'HOME'); time.sleep(5); foto('6_fondo'); abrir(); time.sleep(3); foto('7_vuelta'); en(g); d = time.time() - t0
-    revisar('cámara en segundo plano', ['mp4', 'mp4', 'wav', 'mp3'], (d - 3, d + 1))
-    # 3. Cámara frontal, solo WAV+video mudo
-    time.sleep(3); tocar('Cambiar de cámara', 4); foto('8_frontal'); tocar('Completo MP4', .5); t0 = time.time(); en(g, 9); en(g); revisar('frontal', ['mp4', 'wav', 'mp3'], (3, 10)); tocar('Completo MP4', .5)
+    g = donde('Grabar'); pausa = (int(w * .85), g[1])
     # 4. Pantalla con el sonido del celular
-    tocar('Pantalla'); foto('9_pantalla'); tocar('Sonido del celular', .5); en(g, 2); foto('10_permiso')
+    tocar('Sonido del celular', .5); en(g, 2); foto('10_permiso')
     di('    diálogo:', re.findall(r' text="([^"]+)"', ui())); tocar('Start( now| recording)?|Next|Start recording', 1)
     time.sleep(1); sh('shell', 'am', 'start', '-n', f'{P}/.Tono'); time.sleep(8); foto('11_tono')
     sh('shell', 'cmd', 'statusbar', 'expand-notifications'); time.sleep(2); foto('12_notificacion'); 
@@ -119,6 +112,8 @@ def prueba():
     abrir(2); foto('13_sonido'); tocar('MP3 320 kbps', .5); t0 = time.time(); en(g, 3); foto('14_sonido_grabando')
     sh('shell', 'input', 'keyevent', 'POWER'); time.sleep(5); sh('shell', 'input', 'keyevent', 'WAKEUP'); sh('shell', 'wm', 'dismiss-keyguard'); time.sleep(2); abrir(); en(g); d = time.time() - t0
     revisar('sonido', ['wav', 'mp3'], (d - 2.5, d + 1))
+    # Pausa: cuatro segundos en pausa no deben quedar en el archivo
+    en(g, 5); en(pausa, 6); foto('4_pausa'); en(pausa, 4); en(g); revisar('sonido con pausa', ['wav', 'mp3'], (8, 9))
     # 6. Las dos fuentes a la vez a 96 kHz
     tocar('Ajustes'); foto('15_ajustes'); tocar('Frecuencia: 96 kHz', .5); tocar('Volver'); tocar('Los dos', .5); en(g, 2); tocar('Start( now| recording)?|Start recording', 1); time.sleep(5); en(g)
     revisar('mezcla 96 kHz', ['wav', 'mp3'], (3, 12))

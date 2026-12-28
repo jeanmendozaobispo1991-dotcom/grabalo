@@ -65,6 +65,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
         int[] pest = {R.id.t_camara, R.id.t_pantalla, R.id.t_sonido};
         for (int k = 0; k < 3; k++) { int o = k; findViewById(pest[k]).setOnClickListener(v -> origen(o)); }
+        findViewById(R.id.t_camara).setVisibility(Ajustes.CON_CAMARA ? View.VISIBLE : View.GONE);
         int[] aud = {R.id.a_micro, R.id.a_interno, R.id.a_ambos};
         for (int k = 0; k < 3; k++) { int o = k; findViewById(aud[k]).setOnClickListener(v -> { Ajustes.poner(this, "audio" + num("origen"), o); mensaje = null; pintar(); }); }
         int[] gua = {R.id.g_completo, R.id.g_solo, R.id.g_wav, R.id.g_mp3};
@@ -113,7 +114,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         Uri u = i == null ? null : i.getData();
         if (u == null || Servicio.ocupado) return;
         String s = u.getSchemeSpecificPart();
-        if ("0".equals(s) || "1".equals(s) || "2".equals(s)) Ajustes.poner(this, "origen", Integer.parseInt(s));
+        if (("0".equals(s) && Ajustes.CON_CAMARA) || "1".equals(s) || "2".equals(s)) Ajustes.poner(this, "origen", Integer.parseInt(s));
     }
 
     private int num(String k) { return Ajustes.num(this, k); }

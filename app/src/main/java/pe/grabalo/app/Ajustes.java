@@ -6,6 +6,8 @@ import android.content.SharedPreferences;
 /** Preferencias y foto fija de lo que se va a grabar. */
 final class Ajustes {
     static final int CAMARA = 0, PANTALLA = 1, SONIDO = 2;
+    /** El modo cámara está apagado por ahora. Para volver a usarlo: true aquí y los permisos de cámara en el manifiesto. */
+    static final boolean CON_CAMARA = false;
     static final int MICRO = 0, INTERNO = 1, AMBOS = 2;
 
     static SharedPreferences de(Context c) { return c.getSharedPreferences("ajustes", Context.MODE_PRIVATE); }
@@ -16,7 +18,7 @@ final class Ajustes {
 
     static int defecto(String clave) {
         switch (clave) {
-            case "origen": return CAMARA;
+            case "origen": return PANTALLA;
             case "audio1": return INTERNO;
             case "alto": return 1080;
             case "fps": return 30;
