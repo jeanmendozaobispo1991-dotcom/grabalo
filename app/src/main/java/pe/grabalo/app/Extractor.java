@@ -67,6 +67,11 @@ final class Extractor {
                 m.writeSampleData(p, b, i);
                 x.advance();
             }
+            // Marca dónde termina el último cuadro, para que dure igual que el original.
+            if (f.containsKey(MediaFormat.KEY_DURATION) && f.getLong(MediaFormat.KEY_DURATION) > i.presentationTimeUs) {
+                i.set(0, 0, f.getLong(MediaFormat.KEY_DURATION), MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                m.writeSampleData(p, b, i);
+            }
             m.stop();
         } finally { m.release(); }
     }
