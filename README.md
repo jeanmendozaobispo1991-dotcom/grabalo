@@ -22,6 +22,6 @@ El WAV y el MP3 salen del sonido original, no del comprimido del video, y empiez
 ## Compilar
 
 Cada cambio en `main` compila la APK y la prueba en un Android virtual (`pruebas/emulador.py`).
-La APK queda en la rama `apk` y las capturas de la prueba en la rama `salida`.
+La APK sin firmar queda en la rama `apk` y las capturas de la prueba en la rama `salida`.
 
 El MP3 usa [LAME](https://lame.sourceforge.io) 3.99.5 (LGPL, ver `app/src/main/cpp/lame/COPYING`).

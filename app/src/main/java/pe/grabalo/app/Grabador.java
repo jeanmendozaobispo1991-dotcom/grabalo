@@ -31,11 +31,12 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.text.SimpleDateFormat;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Graba una toma y escribe a la vez todos los archivos pedidos: video completo, video mudo, WAV y MP3.
@@ -63,7 +64,14 @@ final class Grabador {
     private FileOutputStream fWav;
     private EscritorWav wav;
     private EscritorMp3 mp3;
-    private Thread hVideo, hSonido;
+    private Thread hVideo, hSonido, hEscribe;
+    /** Lo leído del micrófono y aún sin escribir. Leer y escribir van aparte: una pausa del disco no pierde sonido. */
+    private final LinkedBlockingQueue<Trozo> cola = new LinkedBlockingQueue<>();
+
+    private static final class Trozo {
+        final float[] m; final long us;
+        Trozo(float[] m, long us) { this.m = m; this.us = us; }
+    }
 
     private volatile boolean corriendo;
     private volatile long baseUs = -1, finUs;
@@ -107,6 +115,8 @@ final class Grabador {
                 if (rInterno != null) empezar(rInterno, "el sonido interno");
                 hSonido = new Thread(this::cicloSonido, "sonido");
                 hSonido.start();
+                hEscribe = new Thread(this::cicloEscribe, "escribe");
+                hEscribe.start();
             }
             if (a.video()) {
                 cVideo.start();
@@ -120,7 +130,7 @@ final class Grabador {
             Log.e("Grabalo", "iniciar", e);
             corriendo = false;
             finUs = ahora();
-            unir(hSonido); unir(hVideo);
+            unir(hSonido); unir(hEscribe); unir(hVideo);
             if (a.usaCamara()) Camara.de(c).ponerCodificador(null, 30);
             soltar();
             for (EscritorMp4 m : mp4) for (Uri u : m.cerrar(finUs)) c.getContentResolver().delete(u, null, null);
@@ -318,7 +328,6 @@ final class Grabador {
     private void cicloSonido() {
         Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO);
         AudioRecord reloj = rMicro != null ? rMicro : rInterno;
-        ArrayDeque<Object[]> espera = new ArrayDeque<>();
         float ganancia = (float) Math.pow(10, a.ganancia / 20.0);
         float[] fm = new float[TROZO * 2];
         short[] sm = new short[TROZO * 2], si = new short[TROZO * 2];
@@ -347,15 +356,33 @@ final class Grabador {
                 else {
                     estimado += TROZO * 1e9 / a.hz;
                     double dif = medido - estimado;
-                    if (dif > 2e8) estimado = medido; else estimado += dif * 0.002;
+                    if (dif > 3e8) {
+                        // Se perdió sonido (celular saturado): silencio en su lugar para que nada se desfase.
+                        for (int k = (int) (dif * a.hz / 1e9 / TROZO); k > 0; k--) {
+                            cola.add(new Trozo(new float[TROZO * 2], (long) (estimado / 1000)));
+                            estimado += TROZO * 1e9 / a.hz;
+                        }
+                        Log.w("Grabalo", "hueco de sonido: " + (long) (dif / 1e6) + " ms");
+                    } else estimado += dif * 0.002;
                 }
                 medir(m);
-                espera.add(new Object[]{m, (long) (estimado / 1000)});
-                if (baseUs >= 0) while (!espera.isEmpty()) { Object[] o = espera.poll(); repartir((float[]) o[0], (Long) o[1]); }
-                else if (espera.size() > a.hz * 5 / TROZO) espera.poll();
+                cola.add(new Trozo(m, (long) (estimado / 1000)));
+                if (baseUs < 0 && cola.size() > a.hz * 5 / TROZO) cola.poll();
+            }
+        } catch (IOException | RuntimeException e) { fallar(e); }
+    }
+
+    private void cicloEscribe() {
+        try {
+            while (true) {
+                if (baseUs < 0) { if (!corriendo) break; SystemClock.sleep(10); continue; }
+                Trozo t = cola.poll(50, TimeUnit.MILLISECONDS);
+                if (t != null) repartir(t.m, t.us);
+                else if (!corriendo && !hSonido.isAlive()) break;
             }
             if (cAac != null) terminarAac();
         } catch (IOException | RuntimeException e) { fallar(e); }
+        catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
     private static void leer(AudioRecord r, short[] d, int n) throws IOException {
@@ -470,7 +497,7 @@ final class Grabador {
 
     private static void unir(Thread t) {
         if (t == null) return;
-        try { t.join(6000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        try { t.join(30_000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
     }
 
     /** Cierra todo y devuelve los archivos guardados. Tarda un poco: no llamar desde la pantalla. */
@@ -480,6 +507,7 @@ final class Grabador {
         long fin = Math.max(0, tiempo(finUs, true));
         corriendo = false;
         unir(hSonido);
+        unir(hEscribe);
         if (a.video()) {
             if (a.origen == Ajustes.CAMARA) Camara.de(c).ponerCodificador(null, 30);
             else if (pantalla != null) { pantalla.release(); pantalla = null; }

@@ -12,7 +12,7 @@
         </LinearLayout>
         <TextView android:id="@+id/tiempo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:paddingHorizontal="18dp" android:paddingVertical="4dp" android:text="00:00" android:textSize="56sp" android:fontFamily="sans-serif-condensed-light" android:fontFeatureSettings="tnum" />
         <pe.grabalo.app.MedidorView android:id="@+id/medidor" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-        <TextView android:id="@+id/guia" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="24dp" android:paddingBottom="14dp" android:gravity="center" android:textColor="@color/tenue" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
+        <TextView android:id="@+id/guia" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginHorizontal="16dp" android:layout_marginBottom="12dp" android:paddingHorizontal="14dp" android:paddingVertical="6dp" android:gravity="center" android:textColor="@color/tenue" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
         <LinearLayout android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="9dp" android:paddingBottom="12dp">
           <LinearLayout android:id="@+id/opciones" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
           <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp">

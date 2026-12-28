@@ -198,7 +198,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     private void esperarYSalir(int n) {
         if (Servicio.actual != null) moveTaskToBack(true);
-        else if (Servicio.ocupado && n < 60) h.postDelayed(() -> esperarYSalir(n + 1), 50);
+        else if (Servicio.ocupado && n < 200) h.postDelayed(() -> esperarYSalir(n + 1), 50);
     }
 
     private void cancelarCuenta() {
@@ -248,9 +248,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         tiempo.setTextSize(cam ? 28 : 56);
         tiempo.setBackgroundResource(cam ? R.drawable.pildora : 0);
         tiempo.setVisibility(cam && !g ? View.INVISIBLE : View.VISIBLE);
-        medidor.setVisibility(cam ? View.INVISIBLE : View.VISIBLE);
+        medidor.soloNivel = cam;
+        medidor.setVisibility(cam && !(g && Ajustes.leer(this).sonido()) ? View.INVISIBLE : View.VISIBLE);
         if (!g) { medidor.limpiar(); tiempo.setText(reloj(0)); tiempo.setTextColor(getColor(R.color.tenue)); }
         guia.setTextColor(getColor(cam ? R.color.papel : R.color.tenue));
+        guia.setBackgroundResource(cam ? R.drawable.pildora : 0);
+        findViewById(R.id.titulo).setVisibility(cam ? View.INVISIBLE : View.VISIBLE);
         if (visible) getWindow().setFlags(g || cam ? WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON : 0, WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         if (conCam && visible) {

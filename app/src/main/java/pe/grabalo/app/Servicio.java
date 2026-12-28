@@ -37,6 +37,7 @@ public final class Servicio extends Service {
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private MediaProjection proy;
+    private boolean proyCortada;
     private PowerManager.WakeLock despierto;
     private Flotante flotante;
 
@@ -55,8 +56,8 @@ public final class Servicio extends Service {
         String que = i == null ? null : i.getAction();
         if (PAUSA.equals(que)) alternarPausa();
         else if (PARAR.equals(que)) terminar();
-        else if (i != null && actual == null) iniciar(i);
-        if (actual == null && !guardando) stopSelf();
+        else if (i != null && actual == null && !guardando) iniciar(i);
+        if (!ocupado) stopSelf();
         return START_NOT_STICKY;
     }
 
@@ -78,23 +79,35 @@ public final class Servicio extends Service {
                 proy = getSystemService(MediaProjectionManager.class).getMediaProjection(i.getIntExtra("codigo", Activity.RESULT_CANCELED), permiso);
                 if (proy == null) throw new IOException("Falta el permiso para grabar la pantalla");
                 proy.registerCallback(new MediaProjection.Callback() {
-                    @Override public void onStop() { terminar(); }
+                    @Override public void onStop() { proyCortada = true; terminar(); }
                 }, h);
             }
             despierto = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "grabalo:grabando");
             despierto.acquire(24 * 3600_000L);
             Grabador g = new Grabador(getApplicationContext(), a, proy);
-            g.iniciar();
-            actual = g;
+            new Thread(() -> {
+                try { g.iniciar(); h.post(() -> empezo(g)); }
+                catch (IOException e) { h.post(() -> fallo(e)); }
+            }, "empezar").start();
+        } catch (IOException | RuntimeException e) { fallo(e); }
+    }
+
+    private void empezo(Grabador g) {
+        actual = g;
+        Ajustes a = g.a;
+        getSystemService(NotificationManager.class).notify(1, notificacion());
+        try {
             if (a.origen == Ajustes.PANTALLA && Ajustes.num(this, "flotante") == 1 && Settings.canDrawOverlays(this)) flotante = new Flotante(this);
-            h.post(vigilar);
-        } catch (IOException | RuntimeException e) {
-            Log.e("Grabalo", "servicio", e);
-            aviso = e.getMessage() != null ? e.getMessage() : "No se pudo grabar";
-            if (e instanceof SecurityException) aviso = "Falta un permiso para grabar";
-            Toast.makeText(this, aviso, Toast.LENGTH_LONG).show();
-            cerrar();
-        }
+        } catch (RuntimeException e) { Log.w("Grabalo", "flotante", e); }
+        h.post(vigilar);
+        if (a.usaProyeccion() && proyCortada) terminar();
+    }
+
+    private void fallo(Exception e) {
+        Log.e("Grabalo", "servicio", e);
+        aviso = e instanceof SecurityException ? "Falta un permiso para grabar" : e.getMessage() != null ? e.getMessage() : "No se pudo grabar";
+        Toast.makeText(this, aviso, Toast.LENGTH_LONG).show();
+        cerrar();
     }
 
     private final Runnable vigilar = new Runnable() {

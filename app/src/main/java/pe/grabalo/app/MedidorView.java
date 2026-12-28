@@ -15,6 +15,8 @@ public final class MedidorView extends View {
     private int pos;
     private float nI = -60, nD = -60;
     private boolean activo;
+    /** Sobre la cámara solo se ven las barras de nivel. */
+    boolean soloNivel;
     private long golpe;
 
     public MedidorView(Context c, AttributeSet a) { super(c, a); setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO); }
@@ -43,11 +45,13 @@ public final class MedidorView extends View {
         float w = getWidth(), h = getHeight(), lado = 24 * dp, abajo = 58 * dp;
         int papel = getContext().getColor(R.color.papel), ambar = getContext().getColor(R.color.ambar),
                 rojo = getContext().getColor(R.color.rojo), borde = getContext().getColor(R.color.borde), tenue = getContext().getColor(R.color.tenue);
+        if (soloNivel && !activo) return;
         float zona = h - abajo, medio = zona / 2, paso = 5 * dp;
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeWidth(2.5f * dp);
         int n = (int) ((w - 2 * lado) / paso);
-        if (zona > 40 * dp) for (int k = 0; k < n; k++) {
+        if (soloNivel) { p.setColor(0xCC12211E); c.drawRoundRect(lado - 12 * dp, zona - 8 * dp, w - lado + 12 * dp, h - 16 * dp, 10 * dp, 10 * dp, p); }
+        else if (zona > 40 * dp) for (int k = 0; k < n; k++) {
             float v = k < ondas.length ? ondas[(pos - 1 - k + ondas.length * 2) % ondas.length] : 0;
             float alto = Math.max(1, (db(v) + 60) / 60 * Math.min(medio - 8 * dp, 130 * dp));
             float x = w - lado - k * paso;

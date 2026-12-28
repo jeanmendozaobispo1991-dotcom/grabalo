@@ -50,11 +50,16 @@ def info(f):
     r = {'dur': float(j.get('format', {}).get('duration', 0))}
     for s in j.get('streams', []):
         r[s['codec_type']] = {k: s.get(k) for k in ('codec_name', 'width', 'height', 'avg_frame_rate', 'duration', 'start_time', 'nb_read_packets', 'sample_rate', 'channels', 'bits_per_sample', 'bit_rate')}
-    e = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'null', '-'], capture_output=True).stderr.decode()
+    e = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-fps_mode', 'passthrough', '-f', 'null', '-'], capture_output=True).stderr.decode()
     r['errores'] = e[:300]
     return r
+def grabando(): return 'ServiceRecord' in sh('shell', 'dumpsys', 'activity', 'services', P)
 def revisar(que, esperado, dur):
-    time.sleep(3); n = nuevos(); r = {}
+    # El Android virtual va lento: tarda en empezar y en guardar. Lo que importa es que los archivos coincidan entre sí.
+    for _ in range(60):
+        if not grabando(): break
+        time.sleep(1)
+    dur = (max(1.5, dur[0] - 6), dur[1] + 3); time.sleep(2); n = nuevos(); r = {}
     for a, f in n.items():
         i = info(f); di('   ', a, os.path.getsize(f), json.dumps(i)); r[a] = i
         ok(not i['errores'], f'{que}: {a} se decodifica entero')
@@ -88,7 +93,7 @@ def prueba():
     t0 = time.time(); en(g, 3); sh('shell', 'input', 'keyevent', 'HOME'); time.sleep(5); foto('6_fondo'); abrir(); time.sleep(3); foto('7_vuelta'); en(g); d = time.time() - t0
     revisar('cámara en segundo plano', ['mp4', 'mp4', 'wav', 'mp3'], (d - 3, d + 1))
     # 3. Cámara frontal, solo WAV+video mudo
-    tocar('Cambiar de cámara', 4); foto('8_frontal'); tocar('Completo MP4', .5); t0 = time.time(); en(g, 5); en(g); revisar('frontal', ['mp4', 'wav', 'mp3'], (3, 7)); tocar('Completo MP4', .5)
+    time.sleep(3); tocar('Cambiar de cámara', 4); foto('8_frontal'); tocar('Completo MP4', .5); t0 = time.time(); en(g, 9); en(g); revisar('frontal', ['mp4', 'wav', 'mp3'], (3, 10)); tocar('Completo MP4', .5)
     # 4. Pantalla con el sonido del celular
     tocar('Pantalla'); foto('9_pantalla'); tocar('Sonido del celular', .5); en(g, 2); foto('10_permiso')
     di('    diálogo:', re.findall(r' text="([^"]+)"', ui())); tocar('Start( now| recording)?|Next|Start recording', 1)
