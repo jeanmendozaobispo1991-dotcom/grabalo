@@ -70,6 +70,7 @@ def revisar(que, esperado, dur):
         i = info(f); di('   ', a, os.path.getsize(f), json.dumps(i)); r[a] = i
         ok(not i['errores'], f'{que}: {a} se decodifica entero')
         ok(dur[0] <= i['dur'] <= dur[1], f"{que}: dura {i['dur']:.2f} s, esperaba {dur}")
+        if a.endswith('.mp4') and a.startswith('Video'): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-frames:v', '1', '-vf', 'scale=-2:500', S + 'cuadro_' + re.sub(r'\W', '', que) + '.png'])
         if 'solo video' in a: ok('audio' not in i, f'{que}: el solo video no tiene sonido')
         elif a.endswith('.mp4'):
             ok('audio' in i and 'video' in i, f'{que}: el completo tiene imagen y sonido')
@@ -142,4 +143,4 @@ try: prueba()
 except Exception: fallos.append('se cortó'); di(traceback.format_exc()); foto('corte')
 l = sh('logcat', '-d', t=120); open(S + 'logcat.txt', 'w').write('\n'.join(x for x in l.splitlines() if re.search(r'Grabalo|AndroidRuntime|pe\.grabalo|MPEG4Writer|MediaMuxer', x))[-300000:])
 ok('FATAL EXCEPTION' not in l or P not in l.split('FATAL EXCEPTION')[1][:400], 'sin cierres inesperados')
-di('\nFALLOS:', len(fallos), *fallos, sep='\n  '); raise SystemExit(bool(fallos))
+di('\nFALLOS:', len(fallos), *fallos); raise SystemExit(bool(fallos))
