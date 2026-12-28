@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/fondo">
+    <FrameLayout android:id="@+id/marco" android:layout_width="match_parent" android:layout_height="match_parent">
+        <SurfaceView android:id="@+id/vista" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:contentDescription="Vista de la cámara" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="12dp">
+            <TextView android:id="@+id/titulo" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/app" android:textSize="22sp" android:fontFamily="sans-serif-condensed" android:textStyle="bold" android:shadowColor="#80000000" android:shadowRadius="4" />
+            <ImageButton android:id="@+id/luz" style="@style/Icono" android:src="@drawable/i_luz" android:contentDescription="Linterna" />
+            <ImageButton android:id="@+id/girar" style="@style/Icono" android:src="@drawable/i_girar" android:contentDescription="Cambiar de cámara" />
+            <ImageButton android:id="@+id/ajustes" style="@style/Icono" android:src="@drawable/i_ajustes" android:contentDescription="Ajustes" />
+        </LinearLayout>
+        <TextView android:id="@+id/tiempo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:paddingHorizontal="18dp" android:paddingVertical="4dp" android:text="00:00" android:textSize="56sp" android:fontFamily="sans-serif-condensed-light" android:fontFeatureSettings="tnum" />
+        <pe.grabalo.app.MedidorView android:id="@+id/medidor" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <TextView android:id="@+id/guia" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="24dp" android:paddingBottom="14dp" android:gravity="center" android:textColor="@color/tenue" android:textSize="14sp" android:accessibilityLiveRegion="polite" />
+        <LinearLayout android:id="@+id/panel" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="9dp" android:paddingBottom="12dp">
+          <LinearLayout android:id="@+id/opciones" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+          <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp">
+            <TextView android:id="@+id/t_camara" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/pestana" android:gravity="center" android:text="Cámara" android:textColor="@color/en_pestana" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/t_pantalla" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/pestana" android:gravity="center" android:text="Pantalla" android:textColor="@color/en_pestana" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/t_sonido" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:background="@drawable/pestana" android:gravity="center" android:text="Sonido" android:textColor="@color/en_pestana" android:textSize="16sp" android:fontFamily="sans-serif-medium" />
+          </LinearLayout>
+          <LinearLayout android:id="@+id/fila_audio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="4dp">
+            <TextView android:id="@+id/a_micro" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Micrófono" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+            <TextView android:id="@+id/a_interno" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Sonido del celular" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+            <TextView android:id="@+id/a_ambos" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Los dos" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+          </LinearLayout>
+          <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="6dp" android:text="Guardar como (elige uno o varios)" android:textColor="@color/tenue" android:textSize="13sp" />
+          <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:id="@+id/g_completo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Completo\nMP4" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+            <TextView android:id="@+id/g_solo" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Solo video\nMP4" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+            <TextView android:id="@+id/g_wav" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Solo sonido\nWAV" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+            <TextView android:id="@+id/g_mp3" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp" android:background="@drawable/chip" android:gravity="center" android:minHeight="52dp" android:paddingHorizontal="4dp" android:paddingVertical="6dp" android:text="Solo sonido\nMP3" android:textColor="@color/en_chip" android:textSize="12.5sp" />
+          </LinearLayout>
+          </LinearLayout>
+          <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/lista" android:layout_width="wrap_content" android:layout_height="56dp" android:layout_gravity="start|center_vertical" android:paddingHorizontal="12dp" android:gravity="center" android:drawableStart="@drawable/i_lista" android:drawablePadding="8dp" android:text="Grabaciones" android:textSize="14sp" android:background="?android:attr/selectableItemBackgroundBorderless" />
+            <ImageButton android:id="@+id/grabar" android:layout_width="76dp" android:layout_height="76dp" android:layout_gravity="center" android:background="@drawable/boton_grabar" android:contentDescription="Grabar" />
+            <TextView android:id="@+id/pausa" android:layout_width="wrap_content" android:layout_height="56dp" android:layout_gravity="end|center_vertical" android:paddingHorizontal="16dp" android:gravity="center" android:drawableStart="@drawable/i_pausa" android:drawablePadding="8dp" android:text="Pausar" android:textSize="14sp" android:background="?android:attr/selectableItemBackgroundBorderless" android:visibility="gone" />
+          </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/cuenta" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textSize="140sp" android:fontFamily="sans-serif-condensed" android:background="#B312211E" android:clickable="true" android:visibility="gone" />
+</FrameLayout>

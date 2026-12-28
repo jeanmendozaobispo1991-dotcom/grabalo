@@ -1,0 +1,6 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:gravity="bottom" android:height="3dp"><selector>
+        <item android:state_selected="true"><shape><solid android:color="@color/ambar" /></shape></item>
+        <item><shape><solid android:color="@android:color/transparent" /></shape></item>
+    </selector></item>
+</layer-list>

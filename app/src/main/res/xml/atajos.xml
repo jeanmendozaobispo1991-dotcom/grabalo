@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="sonido" android:enabled="true" android:icon="@mipmap/icono" android:shortcutShortLabel="@string/a_sonido">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="pe.grabalo.app" android:targetClass="pe.grabalo.app.MainActivity" android:data="grabalo:2" />
+    </shortcut>
+    <shortcut android:shortcutId="pantalla" android:enabled="true" android:icon="@mipmap/icono" android:shortcutShortLabel="@string/a_pantalla">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="pe.grabalo.app" android:targetClass="pe.grabalo.app.MainActivity" android:data="grabalo:1" />
+    </shortcut>
+    <shortcut android:shortcutId="camara" android:enabled="true" android:icon="@mipmap/icono" android:shortcutShortLabel="@string/a_camara">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="pe.grabalo.app" android:targetClass="pe.grabalo.app.MainActivity" android:data="grabalo:0" />
+    </shortcut>
+</shortcuts>
