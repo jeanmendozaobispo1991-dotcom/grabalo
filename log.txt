@@ -1,0 +1,89 @@
+BIEN  no aparece el modo cámara
+BIEN  el micrófono está apagado de entrada
+    diálogo: ['Start recording or casting with Grábalo?', 'Grábalo will have access to all of the information that is visible on your screen or played from your device while recording or casting. This includes information such as passwords, payment details, photos, messages, and audio that you play.', 'Cancel', 'Start now']
+BIEN  botón Parar en la notificación
+    Pantalla 2026-12-28 20.15.48 solo video.mp4 895731 {"dur": 13.286733, "video": {"codec_name": "h264", "width": 1080, "height": 2400, "avg_frame_rate": "585000/199301", "duration": "13.286733", "start_time": "0.000000", "nb_read_packets": "39", "sample_rate": null, "channels": null, "bits_per_sample": null, "bit_rate": "537377"}, "errores": ""}
+BIEN  pantalla: Pantalla 2026-12-28 20.15.48 solo video.mp4 se decodifica entero
+BIEN  pantalla: dura 13.29 s, esperaba (1.5, 43)
+BIEN  pantalla: el solo video no tiene sonido
+    Pantalla 2026-12-28 20.15.48.mp4 1320252 {"dur": 13.286733, "video": {"codec_name": "h264", "width": 1080, "height": 2400, "avg_frame_rate": "585000/199301", "duration": "13.286733", "start_time": "0.000000", "nb_read_packets": "39", "sample_rate": null, "channels": null, "bits_per_sample": null, "bit_rate": "537377"}, "audio": {"codec_name": "aac", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "13.141917", "start_time": "0.000000", "nb_read_packets": "613", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "254742"}, "errores": ""}
+BIEN  pantalla: Pantalla 2026-12-28 20.15.48.mp4 se decodifica entero
+BIEN  pantalla: dura 13.29 s, esperaba (1.5, 43)
+BIEN  pantalla: el completo tiene imagen y sonido
+BIEN  pantalla: imagen y sonido duran lo mismo
+    Pantalla 2026-12-28 20.15.48 solo sonido.mp3 525120 {"dur": 13.128, "audio": {"codec_name": "mp3", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "13.128000", "start_time": "0.000000", "nb_read_packets": "547", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "320000"}, "errores": ""}
+BIEN  pantalla: Pantalla 2026-12-28 20.15.48 solo sonido.mp3 se decodifica entero
+BIEN  pantalla: dura 13.13 s, esperaba (1.5, 43)
+    Pantalla 2026-12-28 20.15.48 solo sonido.wav 3769466 {"dur": 13.088146, "audio": {"codec_name": "pcm_s24le", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "13.088146", "start_time": null, "nb_read_packets": "154", "sample_rate": "48000", "channels": 2, "bits_per_sample": 24, "bit_rate": "2304000"}, "errores": ""}
+BIEN  pantalla: Pantalla 2026-12-28 20.15.48 solo sonido.wav se decodifica entero
+BIEN  pantalla: dura 13.09 s, esperaba (1.5, 43)
+BIEN  pantalla: archivos ['mp3', 'mp4', 'mp4', 'wav'], esperaba ['mp4', 'mp4', 'wav', 'mp3']
+BIEN  pantalla: todos duran parecido (13.09 a 13.29)
+    tonos Pantalla 2026-12-28 20.15.48.mp4 (-9.474494, -9.646196) (-15.485636, -15.662898)
+BIEN  pantalla: se oye el tono limpio y en su canal en Pantalla 2026-12-28 20.15.48.mp4
+    tonos Pantalla 2026-12-28 20.15.48 solo sonido.mp3 (-9.481066, -9.651413) (-15.493821, -15.670945)
+BIEN  pantalla: se oye el tono limpio y en su canal en Pantalla 2026-12-28 20.15.48 solo sonido.mp3
+    tonos Pantalla 2026-12-28 20.15.48 solo sonido.wav (-9.461026, -9.630954) (-15.481706, -15.658851)
+BIEN  pantalla: se oye el tono limpio y en su canal en Pantalla 2026-12-28 20.15.48 solo sonido.wav
+    Sonido 2026-12-28 20.16.30.mp3 527040 {"dur": 13.176, "audio": {"codec_name": "mp3", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "13.176000", "start_time": "0.000000", "nb_read_packets": "549", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "320000"}, "errores": ""}
+BIEN  sonido: Sonido 2026-12-28 20.16.30.mp3 se decodifica entero
+BIEN  sonido: dura 13.18 s, esperaba (4.813793420791626, 17.313793420791626)
+    Sonido 2026-12-28 20.16.30.wav 3784784 {"dur": 13.141333, "audio": {"codec_name": "pcm_s24le", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "13.141333", "start_time": null, "nb_read_packets": "154", "sample_rate": "48000", "channels": 2, "bits_per_sample": 24, "bit_rate": "2304000"}, "errores": ""}
+BIEN  sonido: Sonido 2026-12-28 20.16.30.wav se decodifica entero
+BIEN  sonido: dura 13.14 s, esperaba (4.813793420791626, 17.313793420791626)
+BIEN  sonido: archivos ['mp3', 'wav'], esperaba ['wav', 'mp3']
+BIEN  sonido: todos duran parecido (13.14 a 13.18)
+    Sonido 2026-12-28 20.16.46.mp3 373440 {"dur": 9.336, "audio": {"codec_name": "mp3", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "9.336000", "start_time": "0.000000", "nb_read_packets": "389", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "320000"}, "errores": ""}
+BIEN  sonido con pausa: Sonido 2026-12-28 20.16.46.mp3 se decodifica entero
+BIEN  sonido con pausa: dura 9.34 s, esperaba (2, 12)
+    Sonido 2026-12-28 20.16.46.wav 2678474 {"dur": 9.299979, "audio": {"codec_name": "pcm_s24le", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "9.299979", "start_time": null, "nb_read_packets": "109", "sample_rate": "48000", "channels": 2, "bits_per_sample": 24, "bit_rate": "2304000"}, "errores": ""}
+BIEN  sonido con pausa: Sonido 2026-12-28 20.16.46.wav se decodifica entero
+BIEN  sonido con pausa: dura 9.30 s, esperaba (2, 12)
+BIEN  sonido con pausa: archivos ['mp3', 'wav'], esperaba ['wav', 'mp3']
+BIEN  sonido con pausa: todos duran parecido (9.30 a 9.34)
+    Sonido 2026-12-28 20.17.22.mp3 219840 {"dur": 5.496, "audio": {"codec_name": "mp3", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "5.496000", "start_time": "0.000000", "nb_read_packets": "229", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "320000"}, "errores": ""}
+BIEN  mezcla 96 kHz: Sonido 2026-12-28 20.17.22.mp3 se decodifica entero
+BIEN  mezcla 96 kHz: dura 5.50 s, esperaba (1.5, 15)
+    Sonido 2026-12-28 20.17.22.wav 3147374 {"dur": 5.464052, "audio": {"codec_name": "pcm_s24le", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "5.464052", "start_time": null, "nb_read_packets": "65", "sample_rate": "96000", "channels": 2, "bits_per_sample": 24, "bit_rate": "4608000"}, "errores": ""}
+BIEN  mezcla 96 kHz: Sonido 2026-12-28 20.17.22.wav se decodifica entero
+BIEN  mezcla 96 kHz: dura 5.46 s, esperaba (1.5, 15)
+BIEN  mezcla 96 kHz: archivos ['mp3', 'wav'], esperaba ['wav', 'mp3']
+BIEN  mezcla 96 kHz: todos duran parecido (5.46 a 5.50)
+BIEN  la burbuja para la grabación
+    Pantalla 2026-12-28 20.17.48 solo video.mp4 1094026 {"dur": 11.382367, "video": {"codec_name": "h264", "width": 664, "height": 616, "avg_frame_rate": "5430000/341471", "duration": "11.382367", "start_time": "0.000000", "nb_read_packets": "181", "sample_rate": null, "channels": null, "bits_per_sample": null, "bit_rate": "766655"}, "errores": ""}
+BIEN  área: Pantalla 2026-12-28 20.17.48 solo video.mp4 se decodifica entero
+BIEN  área: dura 11.38 s, esperaba (1.5, 33)
+BIEN  área: el solo video no tiene sonido
+    Pantalla 2026-12-28 20.17.48.mp4 1473142 {"dur": 11.62125, "video": {"codec_name": "h264", "width": 664, "height": 616, "avg_frame_rate": "5430000/341471", "duration": "11.382367", "start_time": "0.000000", "nb_read_packets": "181", "sample_rate": null, "channels": null, "bits_per_sample": null, "bit_rate": "766655"}, "audio": {"codec_name": "aac", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "11.621250", "start_time": "0.000000", "nb_read_packets": "544", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "255648"}, "errores": ""}
+BIEN  área: Pantalla 2026-12-28 20.17.48.mp4 se decodifica entero
+BIEN  área: dura 11.62 s, esperaba (1.5, 33)
+BIEN  área: el completo tiene imagen y sonido
+BIEN  área: imagen y sonido duran lo mismo
+    Pantalla 2026-12-28 20.17.48 solo sonido.mp3 466560 {"dur": 11.664, "audio": {"codec_name": "mp3", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "11.664000", "start_time": "0.000000", "nb_read_packets": "486", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "320000"}, "errores": ""}
+BIEN  área: Pantalla 2026-12-28 20.17.48 solo sonido.mp3 se decodifica entero
+BIEN  área: dura 11.66 s, esperaba (1.5, 33)
+    Pantalla 2026-12-28 20.17.48 solo sonido.wav 3348206 {"dur": 11.625438, "audio": {"codec_name": "pcm_s24le", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "11.625438", "start_time": null, "nb_read_packets": "137", "sample_rate": "48000", "channels": 2, "bits_per_sample": 24, "bit_rate": "2304000"}, "errores": ""}
+BIEN  área: Pantalla 2026-12-28 20.17.48 solo sonido.wav se decodifica entero
+BIEN  área: dura 11.63 s, esperaba (1.5, 33)
+BIEN  área: archivos ['mp3', 'mp4', 'mp4', 'wav'], esperaba ['mp4', 'mp4', 'wav', 'mp3']
+BIEN  área: todos duran parecido (11.38 a 11.66)
+BIEN  área: el video mide 664x616, esperaba 648x600
+BIEN  área: el video mide 664x616, esperaba 648x600
+BIEN  la lista se ve entera
+    Pantalla 2026-12-28 20.17.48 solo video (1).mp4 1094026 {"dur": 11.382378, "video": {"codec_name": "h264", "width": 664, "height": 616, "avg_frame_rate": "8145000/512207", "duration": "11.382378", "start_time": "0.000000", "nb_read_packets": "181", "sample_rate": null, "channels": null, "bits_per_sample": null, "bit_rate": "766654"}, "errores": ""}
+BIEN  sacar: Pantalla 2026-12-28 20.17.48 solo video (1).mp4 se decodifica entero
+BIEN  sacar: dura 11.38 s, esperaba (1.5, 33)
+BIEN  sacar: el solo video no tiene sonido
+    Pantalla 2026-12-28 20.17.48 solo sonido (1).mp3 465600 {"dur": 11.64, "audio": {"codec_name": "mp3", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "11.640000", "start_time": "0.000000", "nb_read_packets": "485", "sample_rate": "48000", "channels": 2, "bits_per_sample": 0, "bit_rate": "320000"}, "errores": ""}
+BIEN  sacar: Pantalla 2026-12-28 20.17.48 solo sonido (1).mp3 se decodifica entero
+BIEN  sacar: dura 11.64 s, esperaba (1.5, 33)
+    Pantalla 2026-12-28 20.17.48 solo sonido (1).wav 3342416 {"dur": 11.605333, "audio": {"codec_name": "pcm_s24le", "width": null, "height": null, "avg_frame_rate": "0/0", "duration": "11.605333", "start_time": null, "nb_read_packets": "136", "sample_rate": "48000", "channels": 2, "bits_per_sample": 24, "bit_rate": "2304000"}, "errores": ""}
+BIEN  sacar: Pantalla 2026-12-28 20.17.48 solo sonido (1).wav se decodifica entero
+BIEN  sacar: dura 11.61 s, esperaba (1.5, 33)
+BIEN  sacar: archivos ['mp3', 'mp4', 'wav'], esperaba ['mp4', 'wav', 'mp3']
+BIEN  sacar: todos duran parecido (11.38 a 11.64)
+    tonos (-inf, -inf)
+FALLA sacar: el WAV tiene el tono
+BIEN  sin cierres inesperados
+
+FALLOS: 1 sacar: el WAV tiene el tono
